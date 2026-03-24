@@ -63,14 +63,90 @@ const QRScanner: React.FC<QRScannerProps> = ({ onScanResult, mode }) => {
     }
   };
 
+  const validateFileSignature = async (file: File): Promise<boolean> => {
+    const slice = file.slice(0, 4);
+    const arrayBuffer = await slice.arrayBuffer();
+    const bytes = new Uint8Array(arrayBuffer);
+    const header = bytes.reduce((acc, byte) => acc + byte.toString(16).padStart(2, '0'), '');
+
+    // PNG: 89504e47
+    // JPEG: ffd8ff (e0, e1, e8)
+    // PDF: 25504446
+    if (file.type === 'application/pdf' && header === '25504446') return true;
+    if (file.type === 'image/png' && header === '89504e47') return true;
+    if (file.type === 'image/jpeg' && header.startsWith('ffd8ff')) return true;
+
+    return false;
+  };
+
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
     try {
-      const result = await QrScanner.scanImage(file);
-      handleScan(result);
+      // 1. Size Validation
+      const maxSize = file.type === 'application/pdf' ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
+      if (file.size > maxSize) {
+        console.warn(`[Security Log] File size limit exceeded: ${file.name} (${file.size} bytes)`);
+        setError(t('fileTooLarge') || 'File size exceeds allow limit');
+        return;
+      }
+
+      // 2. Magic Byte Validation
+      const isValid = await validateFileSignature(file);
+      if (!isValid) {
+        console.error(`[Security Warning] Invalid file signature for: ${file.name} (type: ${file.type})`);
+        setError(t('invalidFileType') || 'Unsupported or unsafe file type');
+        return;
+      }
+
+      // 3. Sanitization & Scanning
+      if (file.type === 'application/pdf') {
+        const { getDocument, GlobalWorkerOptions } = await import('pdfjs-dist');
+        GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs`;
+
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await getDocument({ data: arrayBuffer }).promise;
+        const page = await pdf.getPage(1);
+
+        const viewport = page.getViewport({ scale: 2.0 });
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        if (context) {
+          // Visual-only extraction (sanitization)
+          await page.render({ canvasContext: context, viewport }).promise;
+          const result = await QrScanner.scanImage(canvas);
+          handleScan(result);
+        }
+      } else {
+        // Image Sanitization: Draw to canvas to strip metadata/polyglot payloads
+        const image = new Image();
+        const objectUrl = URL.createObjectURL(file);
+
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = reject;
+          image.src = objectUrl;
+        });
+
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(image, 0, 0);
+          URL.revokeObjectURL(objectUrl);
+
+          const result = await QrScanner.scanImage(canvas);
+          handleScan(result);
+        }
+      }
+      console.info(`[Security Log] File processed and sanitized: ${file.name}`);
     } catch (err) {
+      console.error(`[Security Log] Processing failed: ${err}`);
       setError(t('noQRFound'));
     }
   };
@@ -88,7 +164,7 @@ const QRScanner: React.FC<QRScannerProps> = ({ onScanResult, mode }) => {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept="image/*,application/pdf"
             onChange={handleFileUpload}
             className="hidden"
           />
@@ -135,13 +211,25 @@ const QRScanner: React.FC<QRScannerProps> = ({ onScanResult, mode }) => {
             <div className="text-center">
               <Scan className="w-12 h-12 text-slate-400 mx-auto mb-3" />
               <p className="text-slate-300 mb-4">{t('cameraReady')}</p>
-              <button
-                onClick={startScanning}
-                disabled={!hasCamera}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-600 disabled:cursor-not-allowed text-white px-6 py-2 rounded-lg font-medium transition-colors"
-              >
-                {hasCamera ? t('startScanning') : t('cameraUnavailable')}
-              </button>
+              <div className="flex flex-col space-y-3 px-6">
+                <button
+                  onClick={startScanning}
+                  disabled={!hasCamera}
+                  className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-600 disabled:cursor-not-allowed text-white px-6 py-2 rounded-lg font-medium transition-colors w-full"
+                >
+                  {hasCamera ? t('startScanning') : t('cameraUnavailable')}
+                </button>
+                <button
+                  onClick={() => {
+                    const uploadToggle = document.querySelector('[data-mode="upload"]') as HTMLButtonElement;
+                    if (uploadToggle) uploadToggle.click();
+                  }}
+                  className="bg-slate-700 hover:bg-slate-600 text-white px-6 py-2 rounded-lg font-medium transition-colors w-full flex items-center justify-center space-x-2"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>{t('uploadImage')}</span>
+                </button>
+              </div>
             </div>
           </div>
         )}

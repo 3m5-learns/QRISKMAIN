@@ -1,0 +1,13 @@
+URL: https://www.snapchat.com/add/username?src=QR_CODE
+Intercept: -16.2258
+Max Sim: 0.5702 (Weight: 18.4388, Contrib: 10.5145)
+
+Top Token Contribs:
+  www            : vec=0.4706, weight=5.6709, contrib=2.6686
+  https          : vec=0.1217, weight=-7.9902, contrib=-0.9728
+  src            : vec=0.5364, weight=1.4082, contrib=0.7554
+  com            : vec=0.1503, weight=1.4606, contrib=0.2195
+  username       : vec=0.6733, weight=0.3048, contrib=0.2053
+
+Final Logit: -2.8354
+Final Probability: 0.0554

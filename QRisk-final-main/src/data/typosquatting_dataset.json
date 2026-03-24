@@ -1,0 +1,52 @@
+[
+    {
+        "typosquatting_url": "g0ogle.com",
+        "legitimate_domain": "google.com",
+        "type": "numeric_substitution"
+    },
+    {
+        "typosquatting_url": "facebo0k.com",
+        "legitimate_domain": "facebook.com",
+        "type": "numeric_substitution"
+    },
+    {
+        "typosquatting_url": "amazaon.com",
+        "legitimate_domain": "amazon.com",
+        "type": "character_insertion"
+    },
+    {
+        "typosquatting_url": "microssoft.com",
+        "legitimate_domain": "microsoft.com",
+        "type": "character_duplication"
+    },
+    {
+        "typosquatting_url": "paypa1.com",
+        "legitimate_domain": "paypal.com",
+        "type": "numeric_substitution"
+    },
+    {
+        "typosquatting_url": "netf1ix.com",
+        "legitimate_domain": "netflix.com",
+        "type": "numeric_substitution"
+    },
+    {
+        "typosquatting_url": "instagra-m.com",
+        "legitimate_domain": "instagram.com",
+        "type": "character_insertion"
+    },
+    {
+        "typosquatting_url": "tw1tter.com",
+        "legitimate_domain": "twitter.com",
+        "type": "numeric_substitution"
+    },
+    {
+        "typosquatting_url": "linkedln.com",
+        "legitimate_domain": "linkedin.com",
+        "type": "character_swap"
+    },
+    {
+        "typosquatting_url": "apple-support.co",
+        "legitimate_domain": "apple.com",
+        "type": "phishing_variant"
+    }
+]

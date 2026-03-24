@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Shield, Scan, History, Settings, CheckCircle, AlertTriangle, XCircle, Camera, Upload } from 'lucide-react';
+import { Shield, Scan, History, Settings, CheckCircle, AlertTriangle, XCircle, Camera, Upload, Loader } from 'lucide-react';
 import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
 import LanguageSelector from './components/LanguageSelector';
 import QRScanner from './components/QRScanner';
@@ -17,8 +17,10 @@ function AppContent() {
   const [activeTab, setActiveTab] = useState<'scan' | 'history' | 'settings'>('scan');
   const [scanResults, setScanResults] = useState<ScanResult[]>([]);
   const [currentResult, setCurrentResult] = useState<ScanResult | null>(null);
-  const [scanMode, setScanMode] = useState<'camera' | 'upload'>('camera');
+  const [scanMode, setScanMode] = useState<'camera' | 'upload' | 'text'>('camera');
+  const [manualUrl, setManualUrl] = useState('');
   const [isScanning, setIsScanning] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   const handleLanguageSelect = (selectedLanguage: Language) => {
     setLanguage(selectedLanguage);
@@ -45,62 +47,77 @@ function AppContent() {
 
   const handleScanResult = async (content: string) => {
     if (isScanning) return;
+
+    // Split content by whitespace or common delimiters to find multiple URLs
+    const urlPattern = /(https?:\/\/[^\s,]+)/g;
+    const urls = content.match(urlPattern) || [content];
+
     setIsScanning(true);
 
-    const scanId = Date.now().toString();
+    for (const url of urls) {
+      const scanId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
-    // 1. Quick Scan (Synchronous)
-    const quickAnalysis = quickScan(content);
-    const initialResult: ScanResult = {
-      id: scanId,
-      content,
-      timestamp: new Date(),
-      threatAnalysis: quickAnalysis,
-    };
-
-    setCurrentResult(initialResult);
-
-    // 2. Deep Scan (Async)
-    try {
-      const deepAnalysis = await deepScan(content);
-
-      const finalResult: ScanResult = {
-        ...initialResult,
-        threatAnalysis: deepAnalysis,
+      // 1. Quick Scan (Synchronous)
+      const quickAnalysis = quickScan(url);
+      const initialResult: ScanResult = {
+        id: scanId,
+        content: url,
+        timestamp: new Date(),
+        threatAnalysis: quickAnalysis,
       };
 
-      setCurrentResult(finalResult);
-      setScanResults(prev => {
-        // Dedup: remove if same content scanned recently or just prepend
-        const updated = [finalResult, ...prev];
-        localStorage.setItem('qrisk-history', JSON.stringify(updated));
-        return updated;
-      });
+      setCurrentResult(initialResult);
 
-      // 3. Auto-Redirection Logic
-      if (deepAnalysis.level === 'safe' && activeTab === 'scan') {
-        const isURL = content.startsWith('http://') || content.startsWith('https://');
-        if (isURL && !content.includes('localhost')) {
-          // Small delay to let user see "Safe" checkmark
-          setTimeout(async () => {
-            try {
-              await Browser.open({ url: content });
-            } catch (e) {
-              // Fallback for web if plugin fails (or if running in browser without native bridge)
-              const newWindow = window.open(content, '_blank');
-              if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
-                // Popup blocked
-              }
-            }
-          }, 1000);
+      // 2. Deep Scan (Async)
+      try {
+        const deepAnalysis = await deepScan(url);
+
+        const finalResult: ScanResult = {
+          ...initialResult,
+          threatAnalysis: deepAnalysis,
+        };
+
+        setCurrentResult(finalResult);
+        setScanResults(prev => {
+          const updated = [finalResult, ...prev];
+          localStorage.setItem('qrisk-history', JSON.stringify(updated.slice(0, 100))); // Keep last 100
+          return updated;
+        });
+
+        // 3. Automatic Redirection for SAFE URLs (Strict Flow)
+        if (deepAnalysis.level === 'safe') {
+          const finalUrl = deepAnalysis.details.multiSignal?.redirect_chain.slice(-1)[0] || url;
+
+          // Log the redirect
+          console.log("Automatic Safe Redirect Performed:", {
+            original_url: url,
+            final_url: finalUrl,
+            classification: deepAnalysis.level,
+            redirect_chain: deepAnalysis.details.multiSignal?.redirect_chain || [url],
+            redirect_performed: true,
+            timestamp: new Date().toISOString()
+          });
+
+          setRedirecting(true);
+
+          // Small delay for UI feedback
+          await new Promise(resolve => setTimeout(resolve, 1500));
+
+          try {
+            await Browser.open({ url: finalUrl });
+          } catch {
+            window.open(finalUrl, '_blank');
+          }
+
+          setRedirecting(false);
         }
-      }
 
-    } catch (error) {
-      console.error("Deep scan failed", error);
-    } finally {
-      setIsScanning(false);
+      } catch (error) {
+        console.error("Deep scan failed for URL", url, error);
+      }
     }
+
+    setIsScanning(false);
   };
 
   const getThreatIcon = (level: ThreatLevel) => {
@@ -173,6 +190,7 @@ function AppContent() {
               <div className="bg-slate-800 p-1 rounded-lg">
                 <button
                   onClick={() => setScanMode('camera')}
+                  data-mode="camera"
                   className={`flex items-center space-x-2 px-4 py-2 rounded-md transition-all ${scanMode === 'camera'
                     ? 'bg-blue-600 text-white'
                     : 'text-slate-300 hover:text-white'
@@ -183,6 +201,7 @@ function AppContent() {
                 </button>
                 <button
                   onClick={() => setScanMode('upload')}
+                  data-mode="upload"
                   className={`flex items-center space-x-2 px-4 py-2 rounded-md transition-all ${scanMode === 'upload'
                     ? 'bg-blue-600 text-white'
                     : 'text-slate-300 hover:text-white'
@@ -191,16 +210,50 @@ function AppContent() {
                   <Upload className="w-4 h-4" />
                   <span>{t('uploadImage')}</span>
                 </button>
+                <button
+                  onClick={() => setScanMode('text')}
+                  data-mode="text"
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-md transition-all ${scanMode === 'text'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-300 hover:text-white'
+                    }`}
+                >
+                  <Shield className="w-4 h-4" />
+                  <span>URL</span>
+                </button>
               </div>
             </div>
 
             <div className="grid lg:grid-cols-2 gap-8">
-              {/* QR Scanner */}
+              {/* QR Scanner / Input */}
               <div className="space-y-6">
-                <QRScanner
-                  onScanResult={handleScanResult}
-                  mode={scanMode}
-                />
+                {scanMode === 'text' ? (
+                  <div className="bg-slate-800/50 backdrop-blur-lg rounded-xl p-8 border border-slate-700">
+                    <h3 className="text-xl font-semibold text-white mb-4">{t('manualUrlInput') || 'Analyze URL'}</h3>
+                    <div className="space-y-4">
+                      <input
+                        type="url"
+                        value={manualUrl}
+                        onChange={(e) => setManualUrl(e.target.value)}
+                        placeholder="https://example.com"
+                        className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                      />
+                      <button
+                        onClick={() => handleScanResult(manualUrl)}
+                        disabled={!manualUrl || isScanning}
+                        className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-600 text-white px-6 py-3 rounded-lg font-bold transition-all shadow-lg flex items-center justify-center space-x-2"
+                      >
+                        {isScanning ? <Loader className="w-5 h-5 animate-spin" /> : <Scan className="w-5 h-5" />}
+                        <span>{t('analyzeNow') || 'Analyze Now'}</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <QRScanner
+                    onScanResult={handleScanResult}
+                    mode={scanMode as 'camera' | 'upload'}
+                  />
+                )}
 
                 {/* Quick Stats */}
                 <div className="bg-slate-800/50 backdrop-blur-lg rounded-xl p-6 border border-slate-700">
@@ -220,8 +273,14 @@ function AppContent() {
                 </div>
               </div>
 
-              {/* Threat Analysis */}
               <div className="space-y-6">
+                {redirecting && (
+                  <div className="bg-blue-600/20 border border-blue-500/50 rounded-xl p-4 flex items-center space-x-3 animate-pulse">
+                    <CheckCircle className="w-6 h-6 text-blue-400" />
+                    <span className="text-blue-100 font-medium">{t('redirectingMessage')}</span>
+                  </div>
+                )}
+
                 {currentResult ? (
                   <ThreatAnalysis result={currentResult} />
                 ) : (

@@ -3,18 +3,18 @@ export const translations = {
     // App Title and Header
     appTitle: 'QRisk - AI-Powered QR Code Threat Detection',
     appSubtitle: 'AI-Powered QR Threat Detection',
-    
+
     // Language Selection
     selectLanguage: 'Select Language',
     english: 'English',
     nepali: 'नेपाली',
     continue: 'Continue',
-    
+
     // Navigation
     scanner: 'Scanner',
     history: 'History',
     settings: 'Settings',
-    
+
     // Scanner Tab
     cameraScan: 'Camera Scan',
     uploadImage: 'Upload Image',
@@ -25,7 +25,7 @@ export const translations = {
     readyToScan: 'Ready to Scan',
     readyToScanDesc: 'Use the scanner to analyze QR codes for potential threats',
     recentScans: 'Recent Scans',
-    
+
     // QR Scanner
     liveQRScanner: 'Live QR Scanner',
     scannerDesc: 'Point your camera at a QR code to analyze it for threats',
@@ -39,7 +39,10 @@ export const translations = {
     selectImage: 'Select Image',
     noQRFound: 'No QR code found in the image. Please try another image.',
     cameraPermissionError: 'Failed to access camera. Please check permissions.',
-    
+    fileTooLarge: 'File size exceeds allowed limit (5MB for images, 10MB for PDFs).',
+    invalidFileType: 'Unsupported or unsafe file type. Please upload valid PNG, JPEG, or PDF.',
+    securityViolation: 'Security violation detected. File upload rejected.',
+
     // Threat Analysis
     safeContent: 'Safe Content',
     potentiallySuspicious: 'Potentially Suspicious',
@@ -64,12 +67,12 @@ export const translations = {
     visitSite: 'Visit Site',
     blocked: 'Blocked',
     copyURL: 'Copy URL',
-    
+
     // Threat Levels
     SAFE: 'SAFE',
     WARNING: 'WARNING',
     DANGEROUS: 'DANGEROUS',
-    
+
     // History
     scanHistory: 'Scan History',
     totalScans: 'total scans',
@@ -86,7 +89,7 @@ export const translations = {
     score: 'Score',
     findings: 'findings',
     clearHistoryConfirm: 'Are you sure you want to clear all scan history?',
-    
+
     // Settings
     settingsTitle: 'Settings',
     threatDetectionSensitivity: 'Threat Detection Sensitivity',
@@ -97,7 +100,7 @@ export const translations = {
     saveHistoryLocally: 'Save scan history locally',
     showDetailedExplanations: 'Show detailed threat explanations',
     language: 'Language',
-    
+
     // Recommendations
     safeUrlRecommendation: 'This URL appears to be safe, but always verify the source before entering personal information.',
     safeContentRecommendation: 'This content appears to be safe with no immediate threats detected.',
@@ -105,7 +108,7 @@ export const translations = {
     warningContentRecommendation: 'This content contains potentially suspicious elements. Proceed with caution.',
     dangerousUrlRecommendation: 'DO NOT visit this URL. It contains multiple indicators of malicious intent and could compromise your security.',
     dangerousContentRecommendation: 'This content appears to be dangerous and should not be trusted. Do not follow any instructions it contains.',
-    
+
     // Threat Reasons
     insecureHttp: 'Uses insecure HTTP connection instead of HTTPS',
     usesIpAddress: 'Uses IP address instead of domain name (common in malicious URLs)',
@@ -121,24 +124,57 @@ export const translations = {
     encodedContent: 'Contains URL-encoded characters that may hide malicious content',
     unusuallyLongContent: 'Content is unusually long, may contain embedded data',
     noSuspiciousPatterns: 'No suspicious patterns detected in text content',
+
+    // Advanced Intelligence
+    advancedIntelligence: 'Advanced Intelligence',
+    redirectChain: 'Redirect Chain',
+    days: 'days',
+    DETECTED: 'DETECTED',
+    NOT_FOUND: 'NOT FOUND',
+    redirectingMessage: 'URL verified as safe. Redirecting...',
+    typosquattingAlert: 'Brand Spoofing Detected!',
+    impersonating: 'This site is impersonating',
+    attackType: 'Attack Type',
+    typosquattingProb: 'Typosquatting ML Risk',
+    datasetMatch: 'Exact Dataset Match',
+    status: 'Safety Status',
+    safeToUse: 'This content is safe to use.',
+    exerciseCaution: 'Exercise caution with this content.',
+    dangerousDoNotProceed: 'DANGEROUS: Do not proceed.',
+    viewTechnicalDetails: 'View Technical Details',
+    hideTechnicalDetails: 'Hide Technical Details',
+    exportAuditReport: 'Export Audit Report',
+    auditBreakdown: 'Technical Audit Breakdown',
+    aiClassification: 'AI Threat Classification',
+    age: 'Domain Age',
+    tldRisk: 'TLD Risk',
+    protocol: 'Protocol',
+    securityWall: 'Security Wall',
+    htmlRisk: 'HTML Risk',
+    fullRedirectPath: 'Full Redirect Path',
+    signalDetails: 'Signal Details',
+    landingPage: 'Final Landing Page',
+    originalUrl: 'Original Scanned URL',
+    manualUrlInput: 'Analyze URL Directly',
+    analyzeNow: 'Analyze Now',
   },
-  
+
   ne: {
     // App Title and Header
     appTitle: 'QRisk - AI-संचालित QR कोड खतरा पत्ता लगाउने',
     appSubtitle: 'AI-संचालित QR खतरा पत्ता लगाउने',
-    
+
     // Language Selection
     selectLanguage: 'भाषा छान्नुहोस्',
     english: 'English',
     nepali: 'नेपाली',
     continue: 'जारी राख्नुहोस्',
-    
+
     // Navigation
     scanner: 'स्क्यानर',
     history: 'इतिहास',
     settings: 'सेटिङहरू',
-    
+
     // Scanner Tab
     cameraScan: 'क्यामेरा स्क्यान',
     uploadImage: 'छवि अपलोड गर्नुहोस्',
@@ -149,7 +185,7 @@ export const translations = {
     readyToScan: 'स्क्यान गर्न तयार',
     readyToScanDesc: 'सम्भावित खतराहरूको लागि QR कोडहरू विश्लेषण गर्न स्क्यानर प्रयोग गर्नुहोस्',
     recentScans: 'हालका स्क्यानहरू',
-    
+
     // QR Scanner
     liveQRScanner: 'लाइभ QR स्क्यानर',
     scannerDesc: 'खतराहरूको लागि विश्लेषण गर्न आफ्नो क्यामेरालाई QR कोडमा देखाउनुहोस्',
@@ -163,7 +199,10 @@ export const translations = {
     selectImage: 'छवि चयन गर्नुहोस्',
     noQRFound: 'छविमा कुनै QR कोड फेला परेन। कृपया अर्को छवि प्रयास गर्नुहोस्।',
     cameraPermissionError: 'क्यामेरा पहुँच गर्न असफल। कृपया अनुमतिहरू जाँच गर्नुहोस्।',
-    
+    fileTooLarge: 'फाइल साइज अनुमति दिइएको सीमा भन्दा बढी छ (तस्बिरको लागि ५MB, PDF को लागि १०MB)।',
+    invalidFileType: 'असमर्थित वा असुरक्षित फाइल प्रकार। कृपया मान्य PNG, JPEG वा PDF अपलोड गर्नुहोस्।',
+    securityViolation: 'सुरक्षा उल्लंघन फेला पर्यो। फाइल अपलोड अस्वीकार गरियो।',
+
     // Threat Analysis
     safeContent: 'सुरक्षित सामग्री',
     potentiallySuspicious: 'सम्भावित संदिग्ध',
@@ -188,12 +227,12 @@ export const translations = {
     visitSite: 'साइट भ्रमण गर्नुहोस्',
     blocked: 'अवरुद्ध',
     copyURL: 'URL प्रतिलिपि गर्नुहोस्',
-    
+
     // Threat Levels
     SAFE: 'सुरक्षित',
     WARNING: 'चेतावनी',
     DANGEROUS: 'खतरनाक',
-    
+
     // History
     scanHistory: 'स्क्यान इतिहास',
     totalScans: 'कुल स्क्यानहरू',
@@ -210,7 +249,7 @@ export const translations = {
     score: 'स्कोर',
     findings: 'निष्कर्षहरू',
     clearHistoryConfirm: 'के तपाईं सबै स्क्यान इतिहास खाली गर्न निश्चित हुनुहुन्छ?',
-    
+
     // Settings
     settingsTitle: 'सेटिङहरू',
     threatDetectionSensitivity: 'खतरा पत्ता लगाउने संवेदनशीलता',
@@ -221,7 +260,7 @@ export const translations = {
     saveHistoryLocally: 'स्थानीय रूपमा स्क्यान इतिहास बचत गर्नुहोस्',
     showDetailedExplanations: 'विस्तृत खतरा व्याख्याहरू देखाउनुहोस्',
     language: 'भाषा',
-    
+
     // Recommendations
     safeUrlRecommendation: 'यो URL सुरक्षित देखिन्छ, तर व्यक्तिगत जानकारी प्रविष्ट गर्नु अघि सधैं स्रोत प्रमाणित गर्नुहोस्।',
     safeContentRecommendation: 'यो सामग्री कुनै तत्काल खतराहरू पत्ता नलागेको सुरक्षित देखिन्छ।',
@@ -229,7 +268,7 @@ export const translations = {
     warningContentRecommendation: 'यो सामग्रीमा सम्भावित संदिग्ध तत्वहरू छन्। सावधानीका साथ अगाडि बढ्नुहोस्।',
     dangerousUrlRecommendation: 'यो URL भ्रमण नगर्नुहोस्। यसमा दुर्भावनापूर्ण उद्देश्यका धेरै संकेतकहरू छन् र तपाईंको सुरक्षामा खतरा हुन सक्छ।',
     dangerousContentRecommendation: 'यो सामग्री खतरनाक देखिन्छ र विश्वास गर्नु हुँदैन। यसमा भएका कुनै निर्देशनहरू पालना नगर्नुहोस्।',
-    
+
     // Threat Reasons
     insecureHttp: 'HTTPS को सट्टा असुरक्षित HTTP जडान प्रयोग गर्छ',
     usesIpAddress: 'डोमेन नामको सट्टा IP ठेगाना प्रयोग गर्छ (दुर्भावनापूर्ण URLहरूमा सामान्य)',
@@ -245,6 +284,44 @@ export const translations = {
     encodedContent: 'URL-एन्कोड गरिएका वर्णहरू समावेश गर्दछ जसले दुर्भावनापूर्ण सामग्री लुकाउन सक्छ',
     unusuallyLongContent: 'सामग्री असामान्य रूपमा लामो छ, एम्बेडेड डेटा समावेश हुन सक्छ',
     noSuspiciousPatterns: 'पाठ सामग्रीमा कुनै संदिग्ध ढाँचाहरू पत्ता लागेन',
+
+    // Advanced Intelligence
+    advancedIntelligence: 'उन्नत विश्लेषण',
+    mlProbability: 'AI विश्वास',
+    domainAge: 'डोमेन उमेर',
+    redirectChain: 'पुन: निर्देशित श्रृंखला',
+    days: 'दिन',
+    DETECTED: 'फेला पर्यो',
+    NOT_FOUND: 'फेला परेन',
+    redirectingMessage: 'URL सुरक्षित छ। रिडिरेक्ट गर्दै...',
+    typosquattingAlert: 'ब्रान्ड स्पूफिङ फेला पर्यो!',
+    impersonating: 'यो साइटले प्रतिरूपण गर्दैछ',
+    attackType: 'आक्रमणको प्रकार',
+    typosquattingProb: 'Typosquatting ML जोखिम',
+    datasetMatch: 'सटीक डाटासेट मिलान',
+    status: 'सुरक्षा स्थिति',
+    safeToUse: 'यो सामग्री प्रयोग गर्न सुरक्षित छ।',
+    exerciseCaution: 'यो सामग्रीसँग सावधानी अपनाउनुहोस्।',
+    dangerousDoNotProceed: 'खतरनाक: अगाडि नबढ्नुहोस्।',
+    viewTechnicalDetails: 'प्राविधिक विवरणहरू हेर्नुहोस्',
+    hideTechnicalDetails: 'प्राविधिक विवरणहरू लुकाउनुहोस्',
+    exportAuditReport: 'अडिट रिपोर्ट निर्यात गर्नुहोस्',
+    auditBreakdown: 'प्राविधिक अडिट विवरण',
+    aiClassification: 'AI खतरा वर्गीकरण',
+    typosquattingML: 'Typosquatting ML जोखिम',
+    entropy: 'URL एन्ट्रोपी',
+    age: 'डोमेन उमेर',
+    redirects: 'रिडिरेक्ट गहिराई',
+    tldRisk: 'TLD जोखिम',
+    protocol: 'प्रोटोकल',
+    securityWall: 'सुरक्षा पर्खाल',
+    htmlRisk: 'HTML जोखिम',
+    fullRedirectPath: 'पूर्ण रिडिरेक्ट मार्ग',
+    signalDetails: 'सिग्नल विवरणहरू',
+    landingPage: 'अन्तिम अवतरण पृष्ठ',
+    originalUrl: 'मौलिक स्क्यान गरिएको URL',
+    manualUrlInput: 'URL सिधै विश्लेषण गर्नुहोस्',
+    analyzeNow: 'अहिले विश्लेषण गर्नुहोस्',
   }
 };
 
