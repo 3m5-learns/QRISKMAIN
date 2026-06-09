@@ -1,0 +1,26 @@
+flowchart TD
+    A1[Camera Feed] --> B(Input Capture/Sanitization)
+    A2[Image/PDF Upload] --> B
+    A3[Manual URL Input] --> B
+    
+    B --> C[Phase 1: Quick Scan]
+    C --> D{Is URL?}
+    
+    D -- Yes --> E[Phase 2: Deep Scan]
+    E --> E1(Protocol Validation)
+    E --> E2(Redirect Resolution)
+    E --> E3(Structural Entropy)
+    E --> E4(Dataset Heuristics)
+    E --> E5(Typosquatting Detection)
+    
+    D -- No --> F[Phase 1 Text Result]
+    E1 & E2 & E3 & E4 & E5 --> G[Risk Score Aggregation]
+    
+    F --> H{Outcome Triage}
+    G --> H
+    
+    H -- Safe (0-40) --> I1[Safe Flow]
+    H -- Warning (41-75) --> I2[Warning Flow]
+    H -- Dangerous (76-100) --> I3[Dangerous Flow]
+    
+    I1 & I2 & I3 --> J[(localStorage: qrisk-history)]
